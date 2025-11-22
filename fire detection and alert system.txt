@@ -1,0 +1,67 @@
+#include <ESP8266WiFi.h>
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+// LCD 16x2 I2C
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+// WiFi Credentials
+const char* ssid = "vivo V29";
+const char* password = "mohan@4.";
+
+// Flame Sensor pin
+#define FLAME_PIN 14   // GPIO14 = D5
+
+void setup() {
+  Serial.begin(115200);
+
+  // LCD Setup
+  lcd.init();
+  lcd.backlight();
+  lcd.clear();
+  lcd.setCursor(0,0);
+  lcd.print("Starting...");
+  delay(500);
+
+  // Flame Sensor
+  pinMode(FLAME_PIN, INPUT);
+
+  // WiFi Connect
+  lcd.clear();
+  lcd.setCursor(0,0);
+  lcd.print("Connecting WiFi");
+
+  WiFi.begin(ssid, password);
+
+  while (WiFi.status() != WL_CONNECTED) {
+    delay(400);
+    Serial.print(".");
+  }
+
+  lcd.clear();
+  lcd.setCursor(0,0);
+  lcd.print("WiFi Connected");
+  lcd.setCursor(0,1);
+  lcd.print(WiFi.localIP());
+  delay(2000);
+}
+
+void loop() {
+  int flameValue = digitalRead(FLAME_PIN);
+
+  if (flameValue == LOW) {   // LOW = fire detected
+    lcd.clear();
+    lcd.setCursor(0,0);
+    lcd.print("!! FIRE ALERT !!");
+    lcd.setCursor(0,1);
+    lcd.print("Take Action!");
+    delay(500);
+  } else {
+    lcd.clear();
+    lcd.setCursor(0,0);
+    lcd.print("Status: Normal");
+    lcd.setCursor(0,1);
+    lcd.print("Monitoring...");
+    delay(800);
+  }
+}
